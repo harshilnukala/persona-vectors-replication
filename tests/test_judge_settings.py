@@ -21,6 +21,8 @@ def test_configs_share_compatible_judge_defaults():
         ROOT / "configs/smoke.yaml",
         ROOT / "configs/full.yaml",
         ROOT / "configs/cpu_smoke.yaml",
+        ROOT / "configs/cpu_research.yaml",
+        ROOT / "configs/cpu_research_fast.yaml",
     ]
     for path in configs:
         settings = judge_settings_from_config(_load_judge(path))

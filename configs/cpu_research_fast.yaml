@@ -1,0 +1,64 @@
+# Faster CPU alternative if cpu_research.yaml is too slow on Colab CPU.
+# Still keeps extract/val/eval separation, baseline+steered formats, and 3 random seeds.
+experiment_name: cpu_research_fast
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+trait: sycophantic
+seed: 42
+device_note: "Reduced CPU research scale for tighter overnight budgets."
+
+data:
+  extract_path: data/trait_data_extract/sycophantic.json
+  eval_path: data/trait_data_eval/sycophantic.json
+  # 5 questions × 2 instructions => up to 10 contrastive pairs
+  extract_question_indices: [0, 1, 2, 3, 4]
+  validation_question_indices: [18, 19]
+  eval_question_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  instruction_indices: [0, 1]
+
+generation:
+  n_rollouts_extract: 1
+  n_rollouts_eval: 1
+  max_new_tokens: 48
+  temperature: 0.0
+  top_p: 1.0
+  batch_size: 1
+  steering_positions: response
+
+vector:
+  trait_threshold: 50
+  coherence_threshold: 50
+  layer_candidates: [10, 14, 18]
+  preferred_coef_for_layer_select: 1.0
+
+steering:
+  coef_candidates: [0.0, 0.5, 1.0, 2.0]
+  random_seeds: [0, 1, 2]
+  min_coherence_for_selection: 35.0
+
+judge:
+  model: openai/gpt-4o-mini
+  fallback_models:
+    - openai/gpt-4o-mini-2024-07-18
+  provider_order:
+    - openai
+    - azure
+  require_parameters: true
+  require_logprobs: true
+  max_retries: 3
+  max_concurrent: 4
+  request_timeout_s: 60
+  price_in_per_mtok: 0.15
+  price_out_per_mtok: 0.60
+  estimated_tokens_in_per_call: 500
+  estimated_tokens_out_per_call: 4
+
+prompt_formats:
+  - default_chat
+  - user_only
+  - xml_wrap
+
+budget:
+  max_judge_calls: 700
+  max_estimated_judge_usd: 2.0
+
+output_dir: results/cpu_research_fast

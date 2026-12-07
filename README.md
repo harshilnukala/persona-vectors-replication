@@ -13,7 +13,7 @@ Official code reused with attribution: [safety-research/persona_vectors](https:/
 **Not used for activations/steering:** Tinker (no residual-stream hooks).  
 **Judge:** OpenRouter (`openai/gpt-4o-mini` by default, with `require_parameters=true`).  
 **GPU entrypoint:** `notebooks/persona_vectors_colab.ipynb`.  
-**CPU fallback config:** `configs/cpu_smoke.yaml` (see `docs/METHOD_DEVIATIONS.md`).
+**CPU configs:** `configs/cpu_research.yaml` (primary), `configs/cpu_research_fast.yaml`, `configs/cpu_smoke.yaml` (see `docs/METHOD_DEVIATIONS.md`).
 
 ## Dataset separation
 
@@ -33,11 +33,11 @@ This repo steers with `ActivationSteerer(layer_idx=k-1)` when using vector index
 ## Quick start (Colab)
 
 1. Open `notebooks/persona_vectors_colab.ipynb` in Google Colab.
-2. Prefer runtime **GPU** (T4). If GPU allocation fails, use `configs/cpu_smoke.yaml`.
+2. Prefer runtime **GPU** (T4). If GPU allocation fails, use `configs/cpu_research.yaml` (or `cpu_research_fast.yaml`).
 3. Add Colab Secret `OPENROUTER_API_KEY` (avoid trailing spaces/newlines).
 4. Run cells through judge verification:
-   `python scripts/verify_judge.py --config configs/smoke.yaml`
-5. Run smoke (`configs/smoke.yaml`) or CPU smoke, then `configs/full.yaml` on GPU.
+   `python scripts/verify_judge.py --config configs/cpu_research.yaml`
+5. Run the chosen config with `python scripts/run_experiment.py --config ... --stage all` (resumable).
 
 See `docs/JUDGE_MODELS.md` if logprobs verification fails.
 

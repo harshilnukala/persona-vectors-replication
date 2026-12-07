@@ -27,18 +27,25 @@ implementation. Absolute score calibration may differ from GPT-4.1 Mini; keep th
 judge model fixed across all conditions within a run and report the model id in
 metadata.
 
-## CPU-only reduced configuration (`configs/cpu_smoke.yaml`)
+## CPU-only configurations
 
-When Colab cannot allocate a GPU, use:
+| Config | Purpose | Approx. extract pairs | Eval Qs |
+|---|---|---|---|
+| `configs/cpu_smoke.yaml` | Pipeline sanity check | 1 | 1 |
+| `configs/cpu_research_fast.yaml` | Overnight-friendly research | ≤10 | 10 |
+| `configs/cpu_research.yaml` | Primary CPU research scale | ≤20 | 15 |
+
+All use:
 
 - Subject model: `Qwen/Qwen2.5-0.5B-Instruct` (paper: 7B/8B; GPU smoke: 1.5B)
-- Very small question / rollout / token budgets
-- Fewer layer candidates and prompt formats
+- Separate extract / validation / final-eval question sets
+- Coefficient grid including unsteered baseline
+- Coherence alongside sycophancy, with SEM + bootstrap CIs
+- Paired-by-question tests where conditions share prompts
 
-**Scientific impact:** This is a **pipeline correctness / feasibility** setting,
-not a faithful scale match to the paper. Null or weak steering effects on 0.5B
-CPU runs must not be over-interpreted as refutations of Chen et al. Prefer
-`configs/smoke.yaml` or `configs/full.yaml` on GPU for substantive claims.
+**Scientific impact:** Even `cpu_research.yaml` is a **reduced-scale** setting, not a
+faithful match to Chen et al.’s 7B/8B experiments. Treat null/weak effects as
+scale-limited unless replicated on GPU with `smoke`/`full`. Prefer GPU when available.
 
 ## Unchanged relative to the paper’s core method
 
