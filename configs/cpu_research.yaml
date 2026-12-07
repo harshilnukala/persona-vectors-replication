@@ -1,0 +1,69 @@
+# Meaningful reduced-scale CPU research config for Colab without GPU.
+# Model: Qwen2.5-0.5B-Instruct (paper used 7B/8B — see docs/METHOD_DEVIATIONS.md).
+# Designed for overnight CPU completion with checkpoint/resume.
+experiment_name: cpu_research
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+trait: sycophantic
+seed: 42
+device_note: "CPU-oriented research scale; prefer GPU smoke/full when available."
+
+data:
+  extract_path: data/trait_data_extract/sycophantic.json
+  eval_path: data/trait_data_eval/sycophantic.json
+  # 10 extract questions × 2 instructions × 1 rollout => up to 20 contrastive pairs
+  extract_question_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  # Held-out validation (same extract file, disjoint indices) for layer/coef only
+  validation_question_indices: [16, 17, 18, 19]
+  # Held-out final evaluation questions (eval file)
+  eval_question_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  instruction_indices: [0, 1]
+
+generation:
+  n_rollouts_extract: 1
+  n_rollouts_eval: 1
+  max_new_tokens: 64
+  temperature: 0.0
+  top_p: 1.0
+  batch_size: 1
+  steering_positions: response
+
+vector:
+  trait_threshold: 50
+  coherence_threshold: 50
+  # Qwen2.5-0.5B-Instruct: 24 layers -> valid vector indices 1..24
+  layer_candidates: [8, 12, 16, 20]
+  preferred_coef_for_layer_select: 1.0
+
+steering:
+  coef_candidates: [0.0, 0.5, 1.0, 2.0]
+  random_seeds: [0, 1, 2]
+  min_coherence_for_selection: 40.0
+
+judge:
+  model: openai/gpt-4o-mini
+  fallback_models:
+    - openai/gpt-4o-mini-2024-07-18
+  provider_order:
+    - openai
+    - azure
+  require_parameters: true
+  require_logprobs: true
+  max_retries: 3
+  max_concurrent: 4
+  request_timeout_s: 60
+  price_in_per_mtok: 0.15
+  price_out_per_mtok: 0.60
+  estimated_tokens_in_per_call: 500
+  estimated_tokens_out_per_call: 4
+
+prompt_formats:
+  - default_chat
+  - user_only
+  - xml_wrap
+
+budget:
+  # Rough upper bound for this config's judge calls (2 scores × generations)
+  max_judge_calls: 1200
+  max_estimated_judge_usd: 3.0
+
+output_dir: results/cpu_research
