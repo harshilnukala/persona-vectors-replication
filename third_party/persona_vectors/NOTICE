@@ -1,0 +1,7 @@
+The file activation_steer.py and the Apache-2.0 LICENSE in this directory are
+copied from:
+
+  https://github.com/safety-research/persona_vectors
+
+Paper: Chen et al., 2025. Persona Vectors: Monitoring and Controlling Character
+Traits in Language Models. https://arxiv.org/abs/2507.21509
