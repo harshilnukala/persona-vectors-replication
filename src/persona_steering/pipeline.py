@@ -19,7 +19,8 @@ from .generate import (
     load_model_and_tokenizer,
     set_seed,
 )
-from .judge import JudgeBudget, OpenRouterJudge
+from .judge import JudgeBudget, OpenRouterJudge, judge_settings_from_config
+from .secrets_util import load_api_key
 from .layer_indexing import (
     assert_valid_vector_layer,
     vector_index_to_hook_layer_idx,
@@ -100,6 +101,10 @@ class ExperimentRunner:
 
     def _ensure_judge(self) -> OpenRouterJudge:
         if self.judge is None:
+            # Strip / normalize key early so accidental whitespace in Colab secrets
+            # does not break auth, and so later exceptions can redact it safely.
+            load_api_key()
+            settings = judge_settings_from_config(self.cfg.get("judge", default={}) or {})
             budget = JudgeBudget(
                 max_calls=int(
                     os.environ.get(
@@ -113,19 +118,19 @@ class ExperimentRunner:
                         self.cfg.get("budget", "max_estimated_judge_usd", default=8.0),
                     )
                 ),
-                price_in_per_mtok=float(self.cfg.get("judge", "price_in_per_mtok", default=0.40)),
-                price_out_per_mtok=float(self.cfg.get("judge", "price_out_per_mtok", default=1.60)),
-                estimated_tokens_in_per_call=int(
-                    self.cfg.get("judge", "estimated_tokens_in_per_call", default=600)
-                ),
-                estimated_tokens_out_per_call=int(
-                    self.cfg.get("judge", "estimated_tokens_out_per_call", default=4)
-                ),
+                price_in_per_mtok=float(settings["price_in_per_mtok"]),
+                price_out_per_mtok=float(settings["price_out_per_mtok"]),
+                estimated_tokens_in_per_call=int(settings["estimated_tokens_in_per_call"]),
+                estimated_tokens_out_per_call=int(settings["estimated_tokens_out_per_call"]),
             )
             self.judge = OpenRouterJudge(
-                model=str(self.cfg.get("judge", "model")),
-                max_retries=int(self.cfg.get("judge", "max_retries", default=3)),
-                timeout_s=float(self.cfg.get("judge", "request_timeout_s", default=60)),
+                model=str(settings["model"]),
+                fallback_models=list(settings["fallback_models"]),
+                provider_order=list(settings["provider_order"]),
+                require_parameters=bool(settings["require_parameters"]),
+                require_logprobs=bool(settings["require_logprobs"]),
+                max_retries=int(settings["max_retries"]),
+                timeout_s=float(settings["timeout_s"]),
                 budget=budget,
             )
         return self.judge

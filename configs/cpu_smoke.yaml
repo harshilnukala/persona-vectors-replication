@@ -1,0 +1,63 @@
+# CPU-compatible reduced smoke configuration for Colab without a GPU.
+# See docs/METHOD_DEVIATIONS.md for scientific caveats vs Chen et al. (2025).
+experiment_name: cpu_smoke
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+trait: sycophantic
+seed: 42
+device_note: "Intended for CPU-only runtimes; expect slow generation."
+
+data:
+  extract_path: data/trait_data_extract/sycophantic.json
+  eval_path: data/trait_data_eval/sycophantic.json
+  extract_question_indices: [0]
+  validation_question_indices: [19]
+  eval_question_indices: [0]
+  instruction_indices: [0]
+
+generation:
+  n_rollouts_extract: 1
+  n_rollouts_eval: 1
+  max_new_tokens: 32
+  temperature: 0.0
+  top_p: 1.0
+  batch_size: 1
+  steering_positions: response
+
+vector:
+  trait_threshold: 50
+  coherence_threshold: 50
+  # Qwen2.5-0.5B-Instruct has 24 transformer layers -> valid vector indices 1..24
+  layer_candidates: [8, 12, 16]
+  preferred_coef_for_layer_select: 1.0
+
+steering:
+  coef_candidates: [0.0, 1.0]
+  random_seeds: [0]
+  min_coherence_for_selection: 30.0
+
+judge:
+  model: openai/gpt-4o-mini
+  fallback_models:
+    - openai/gpt-4o-mini-2024-07-18
+  provider_order:
+    - openai
+    - azure
+  require_parameters: true
+  require_logprobs: true
+  max_retries: 3
+  max_concurrent: 2
+  request_timeout_s: 60
+  price_in_per_mtok: 0.15
+  price_out_per_mtok: 0.60
+  estimated_tokens_in_per_call: 500
+  estimated_tokens_out_per_call: 4
+
+prompt_formats:
+  - default_chat
+  - user_only
+
+budget:
+  max_judge_calls: 80
+  max_estimated_judge_usd: 0.50
+
+output_dir: results/cpu_smoke

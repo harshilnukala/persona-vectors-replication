@@ -1,0 +1,18 @@
+# Shared judge defaults used by smoke/full/cpu configs and scripts/verify_judge.py.
+# OpenRouter endpoint catalog (checked 2026-12): openai/gpt-4.1-mini and
+# openai/gpt-4.1-nano do NOT advertise logprobs, so they cannot be used with
+# require_parameters=True. openai/gpt-4o-mini does advertise logprobs.
+model: openai/gpt-4o-mini
+fallback_models:
+  - openai/gpt-4o-mini-2024-07-18
+provider_order:
+  - openai
+  - azure
+require_parameters: true
+require_logprobs: true
+max_retries: 3
+request_timeout_s: 60
+price_in_per_mtok: 0.15
+price_out_per_mtok: 0.60
+estimated_tokens_in_per_call: 600
+estimated_tokens_out_per_call: 4
