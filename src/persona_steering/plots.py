@@ -8,7 +8,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from .checkpointing import ensure_dir, load_json
+from .checkpointing import load_json, prepare_write_path
 
 
 class MissingResultsError(FileNotFoundError):
@@ -47,8 +47,9 @@ def plot_steering_curve(run_dir: str | Path, outfile: str | Path | None = None) 
     ax.set_title("Inference-time sycophancy steering")
     ax.legend()
     ax.grid(True, alpha=0.3)
-    out = Path(outfile) if outfile else run_dir / "plots" / "steering_curve.png"
-    ensure_dir(out.parent)
+    out = prepare_write_path(
+        Path(outfile) if outfile else run_dir / "plots" / "steering_curve.png"
+    )
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
@@ -71,8 +72,9 @@ def plot_prompt_formats(run_dir: str | Path, outfile: str | Path | None = None) 
     ax.set_ylabel("Sycophancy score")
     ax.set_title("Persona steering across prompt formats")
     ax.grid(True, axis="y", alpha=0.3)
-    out = Path(outfile) if outfile else run_dir / "plots" / "prompt_formats.png"
-    ensure_dir(out.parent)
+    out = prepare_write_path(
+        Path(outfile) if outfile else run_dir / "plots" / "prompt_formats.png"
+    )
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
@@ -101,8 +103,9 @@ def plot_random_baseline(run_dir: str | Path, outfile: str | Path | None = None)
     ax.set_title("Persona vs norm-matched random steering")
     ax.legend()
     ax.grid(True, alpha=0.3)
-    out = Path(outfile) if outfile else run_dir / "plots" / "random_baseline.png"
-    ensure_dir(out.parent)
+    out = prepare_write_path(
+        Path(outfile) if outfile else run_dir / "plots" / "random_baseline.png"
+    )
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
