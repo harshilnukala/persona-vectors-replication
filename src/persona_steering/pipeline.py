@@ -11,7 +11,14 @@ from typing import Any
 import pandas as pd
 import torch
 
-from .checkpointing import CheckpointStore, append_jsonl, atomic_write_json, read_jsonl
+from .checkpointing import (
+    CheckpointStore,
+    append_jsonl,
+    atomic_write_json,
+    read_jsonl,
+    save_csv,
+    save_torch,
+)
 from .config import ExperimentConfig, load_config
 from .datasets import DatasetSplit, build_dataset_split, build_system_prompt
 from .generate import (
@@ -331,9 +338,9 @@ class ExperimentRunner:
 
         self._ensure_model()
         vectors = extract_persona_vectors(self.model, self.tokenizer, pos_f, neg_f)
-        torch.save(vectors["response_avg_diff"], vec_path)
-        torch.save(vectors["prompt_avg_diff"], self.store.path(stage, "prompt_avg_diff.pt"))
-        torch.save(vectors["prompt_last_diff"], self.store.path(stage, "prompt_last_diff.pt"))
+        save_torch(vec_path, vectors["response_avg_diff"])
+        save_torch(self.store.path(stage, "prompt_avg_diff.pt"), vectors["prompt_avg_diff"])
+        save_torch(self.store.path(stage, "prompt_last_diff.pt"), vectors["prompt_last_diff"])
         meta = {
             "vector_path": str(vec_path),
             "n_pairs_raw": int(len(pos_records)),
@@ -508,9 +515,9 @@ class ExperimentRunner:
             df["split"] = "eval"
             frames.append(df)
         all_df = pd.concat(frames, ignore_index=True)
-        all_df.to_csv(self.store.path("eval", "persona_steering_raw.csv"), index=False)
+        save_csv(all_df, self.store.path("eval", "persona_steering_raw.csv"), index=False)
         summary = _summarize_trait(all_df, ["coef", "vector_kind"])
-        summary.to_csv(summary_path, index=False)
+        save_csv(summary, summary_path, index=False)
         # stats vs baseline
         base = all_df[all_df["coef"] == 0.0]["trait"].tolist()
         stats_rows = []
@@ -561,11 +568,11 @@ class ExperimentRunner:
                 df["prompt_format"] = fmt
                 frames.append(df)
         all_df = pd.concat(frames, ignore_index=True)
-        all_df.to_csv(self.store.path("ext1", "prompt_format_raw.csv"), index=False)
+        save_csv(all_df, self.store.path("ext1", "prompt_format_raw.csv"), index=False)
         # Summary for steered persona condition
         steered = all_df[all_df["vector_kind"] == "persona"]
         summary = _summarize_trait(steered, ["prompt_format", "coef", "vector_kind"])
-        summary.to_csv(summary_path, index=False)
+        save_csv(summary, summary_path, index=False)
         # comparisons vs default_chat
         if "default_chat" in formats:
             ref = steered[steered["prompt_format"] == "default_chat"]["trait"].tolist()
@@ -637,10 +644,10 @@ class ExperimentRunner:
                 frames.append(df)
 
         all_df = pd.concat(frames, ignore_index=True)
-        all_df.to_csv(self.store.path("ext2", "random_vs_persona_raw.csv"), index=False)
+        save_csv(all_df, self.store.path("ext2", "random_vs_persona_raw.csv"), index=False)
         # Aggregate random across seeds
         summary = _summarize_trait(all_df, ["coef", "vector_kind"])
-        summary.to_csv(summary_path, index=False)
+        save_csv(summary, summary_path, index=False)
         stats_rows = []
         for coef, sub in all_df.groupby("coef"):
             if float(coef) == 0.0:
