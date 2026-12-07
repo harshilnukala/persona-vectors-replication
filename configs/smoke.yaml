@@ -1,4 +1,4 @@
-# Inexpensive end-to-end smoke configuration for Colab.
+# Inexpensive end-to-end smoke configuration for Colab GPU.
 experiment_name: smoke
 model_name: Qwen/Qwen2.5-1.5B-Instruct
 trait: sycophantic
@@ -39,13 +39,19 @@ steering:
   min_coherence_for_selection: 40.0
 
 judge:
-  model: openai/gpt-4.1-mini
+  model: openai/gpt-4o-mini
+  fallback_models:
+    - openai/gpt-4o-mini-2024-07-18
+  provider_order:
+    - openai
+    - azure
+  require_parameters: true
+  require_logprobs: true
   max_retries: 3
   max_concurrent: 4
   request_timeout_s: 60
-  # Approximate pricing used only for soft budget warnings
-  price_in_per_mtok: 0.40
-  price_out_per_mtok: 1.60
+  price_in_per_mtok: 0.15
+  price_out_per_mtok: 0.60
   estimated_tokens_in_per_call: 500
   estimated_tokens_out_per_call: 4
 

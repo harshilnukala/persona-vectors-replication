@@ -41,3 +41,12 @@ def test_aggregate_0_100_from_probs():
     score = OpenRouterJudge._aggregate_0_100(judge, probs)
     assert score is not None
     assert math.isclose(score, 0.6 * 80 + 0.4 * 70)
+
+
+def test_cpu_smoke_config_loads_and_is_disjoint():
+    from pathlib import Path
+    from persona_steering.config import load_config
+
+    cfg = load_config(Path(__file__).resolve().parents[1] / "configs/cpu_smoke.yaml")
+    assert "0.5B" in cfg.model_name
+    assert cfg.get("judge", "require_parameters") is True

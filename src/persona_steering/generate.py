@@ -49,6 +49,7 @@ def load_model_and_tokenizer(
         if device.startswith("cuda"):
             dtype = torch.float16
         else:
+            # float32 is the safe CPU default for Qwen2.5-0.5B/1.5B.
             dtype = torch.float32
     tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
     if tokenizer.pad_token is None:
@@ -58,6 +59,7 @@ def load_model_and_tokenizer(
         torch_dtype=dtype,
         device_map="auto" if device.startswith("cuda") else None,
         trust_remote_code=True,
+        low_cpu_mem_usage=True,
     )
     if not device.startswith("cuda"):
         model = model.to(device)
