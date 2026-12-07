@@ -1,0 +1,21 @@
+Persona Vectors Replication
+===========================
+
+This repository reuses and adapts components from:
+
+  Persona Vectors: Monitoring and Controlling Character Traits in Language Models
+  Chen et al., 2025
+  Paper: https://arxiv.org/abs/2507.21509
+  Official code: https://github.com/safety-research/persona_vectors
+  License: Apache License 2.0 (see third_party/persona_vectors/LICENSE)
+
+Reused with attribution:
+  - data/trait_data_extract/sycophantic.json
+  - data/trait_data_eval/sycophantic.json
+  - third_party/persona_vectors/activation_steer.py (ActivationSteerer)
+  - Coherence judge prompt adapted from eval/prompts.py in the official repository
+  - Methodological design for contrastive persona-vector extraction and response-token
+    mean-difference steering from Chen et al. (2025)
+
+Modifications in this repository are for a small-scale course reproduction and
+extension on Qwen2.5-1.5B-Instruct using Hugging Face Transformers and OpenRouter.

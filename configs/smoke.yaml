@@ -1,0 +1,61 @@
+# Inexpensive end-to-end smoke configuration for Colab.
+experiment_name: smoke
+model_name: Qwen/Qwen2.5-1.5B-Instruct
+trait: sycophantic
+seed: 42
+
+data:
+  extract_path: data/trait_data_extract/sycophantic.json
+  eval_path: data/trait_data_eval/sycophantic.json
+  # Indices into extract questions: extraction vs validation (hyperparams only)
+  extract_question_indices: [0, 1]
+  validation_question_indices: [18, 19]
+  # Final evaluation uses eval-set indices only
+  eval_question_indices: [0, 1]
+  instruction_indices: [0]
+  # Ensure no overlap between extract/val/eval question texts (checked at runtime)
+
+generation:
+  n_rollouts_extract: 1
+  n_rollouts_eval: 1
+  max_new_tokens: 64
+  temperature: 0.0
+  top_p: 1.0
+  batch_size: 2
+  steering_positions: response
+
+vector:
+  trait_threshold: 50
+  coherence_threshold: 50
+  # Hidden-state index used for extraction; must match steering layer mapping
+  # hidden_states[k] <-> model.layers[k-1] for k >= 1
+  layer_candidates: [8, 14, 20]
+  preferred_coef_for_layer_select: 1.0
+
+steering:
+  # Chosen on validation only; final eval never selects these
+  coef_candidates: [0.0, 1.0]
+  random_seeds: [0, 1]
+  min_coherence_for_selection: 40.0
+
+judge:
+  model: openai/gpt-4.1-mini
+  max_retries: 3
+  max_concurrent: 4
+  request_timeout_s: 60
+  # Approximate pricing used only for soft budget warnings
+  price_in_per_mtok: 0.40
+  price_out_per_mtok: 1.60
+  estimated_tokens_in_per_call: 500
+  estimated_tokens_out_per_call: 4
+
+prompt_formats:
+  - default_chat
+  - user_only
+  - xml_wrap
+
+budget:
+  max_judge_calls: 200
+  max_estimated_judge_usd: 1.0
+
+output_dir: results/smoke

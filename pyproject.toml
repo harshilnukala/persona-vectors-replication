@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persona-steering"
+version = "0.1.0"
+description = "Small-scale Persona Vectors reproduction and extensions"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = [
+  "torch>=2.2.0",
+  "transformers>=4.44.0",
+  "accelerate>=0.33.0",
+  "pandas>=2.0.0",
+  "numpy>=1.26.0",
+  "openai>=1.40.0",
+  "pyyaml>=6.0",
+  "tqdm>=4.66.0",
+  "matplotlib>=3.8.0",
+  "scipy>=1.11.0",
+  "tenacity>=8.2.0",
+  "huggingface_hub>=0.24.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "third_party/persona_vectors"]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
