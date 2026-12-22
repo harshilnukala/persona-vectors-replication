@@ -1,4 +1,4 @@
-# Persona Vectors Replication (Stat 198)
+# Persona Vectors Replication (Stat 198 Final Project)
 
 Small-scale reproduction and extensions of [Chen et al., 2025 — Persona Vectors](https://arxiv.org/abs/2507.21509), focused on **inference-time sycophancy steering**.
 
